@@ -195,7 +195,7 @@
             <li>All future Pro features unlocked as they ship</li>
             <li>Supports indie dev work 🌸</li>
           </ul>
-          <button type="button" class="pricing-cta" data-pay="pro">Pay with USDT →</button>
+          <a href="/?pay=pro" class="pricing-cta" data-pay="pro" role="button">Pay with USDT →</a>
         </div>
 
         <div class="pricing-card">
@@ -209,7 +209,7 @@
             <li>Yours forever</li>
             <li>Works with Free or Pro</li>
           </ul>
-          <button type="button" class="pricing-cta pricing-cta-secondary" data-pay="dlc">Pay with USDT (Q3) →</button>
+          <a href="/?pay=dlc" class="pricing-cta pricing-cta-secondary" data-pay="dlc" role="button">Pay with USDT (Q3) →</a>
         </div>
       </div>
     </section>
@@ -745,9 +745,16 @@
           if (overlay) { overlay.hidden = true; document.body.style.overflow = ""; }
         }
 
-        document.querySelectorAll("[data-pay]").forEach((btn) => {
-          btn.addEventListener("click", () => openModal(btn.dataset.pay || "pro"));
-        });
+        function bindPayTriggers() {
+          document.querySelectorAll("[data-pay]").forEach((el) => {
+            el.addEventListener("click", (e) => {
+              e.preventDefault();
+              openModal(el.dataset.pay || "pro");
+            });
+          });
+        }
+        bindPayTriggers();
+        window.LumiPay = { open: openModal };
         closeBtn?.addEventListener("click", closeModal);
         overlay?.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
         document.addEventListener("keydown", (e) => {

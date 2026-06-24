@@ -516,6 +516,8 @@ section { position: relative; }
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 22px;
   align-items: stretch;
+  position: relative;
+  z-index: 1;
 }
 .pricing-card {
   background: rgba(255, 255, 255, 0.92);
@@ -538,6 +540,11 @@ section { position: relative; }
   background: linear-gradient(180deg, #fff, #FFF6F8);
   box-shadow: 0 14px 38px rgba(255, 103, 137, 0.18);
   transform: scale(1.03);
+  z-index: 3;
+}
+.pricing-card-pro:hover {
+  transform: scale(1.03) translateY(-4px);
+  z-index: 4;
 }
 .pricing-tag {
   position: absolute;
@@ -624,6 +631,11 @@ section { position: relative; }
   cursor: pointer;
   width: 100%;
   font-family: inherit;
+  display: block;
+  position: relative;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 .pricing-cta:hover {
   transform: translateY(-2px);
