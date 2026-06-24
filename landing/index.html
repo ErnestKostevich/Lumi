@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css?v=3" />
+    <link rel="stylesheet" href="./styles.css?v=4" />
   </head>
   <body>
     <!-- ====== Animated background ====== -->
@@ -275,19 +275,19 @@
           <span id="primary-download-label">Download for your OS</span>
           <span class="cta-arrow">↓</span>
         </a>
-        <div class="download-versions" id="download-versions">
-          <a class="dl-link" data-os="windows" href="https://github.com/ErnestKostevich/Lumi/releases/tag/v0.0.3">
+        <div class="download-versions" id="download-versions" role="group" aria-label="Choose your platform">
+          <button type="button" class="dl-link" data-os="windows" aria-pressed="false">
             <span class="dl-os">Windows</span>
             <span class="dl-format">.exe installer</span>
-          </a>
-          <a class="dl-link" data-os="linux" href="https://github.com/ErnestKostevich/Lumi/releases/tag/v0.0.3">
+          </button>
+          <button type="button" class="dl-link" data-os="linux" aria-pressed="false">
             <span class="dl-os">Linux</span>
             <span class="dl-format">.AppImage / .deb</span>
-          </a>
-          <a class="dl-link" data-os="macos" href="https://github.com/ErnestKostevich/Lumi/releases/tag/v0.0.3">
+          </button>
+          <button type="button" class="dl-link" data-os="macos" aria-pressed="false">
             <span class="dl-os">macOS</span>
             <span class="dl-format">.dmg (Apple Silicon)</span>
-          </a>
+          </button>
         </div>
         <div class="download-notice">
           <strong>Heads up:</strong> v0.0.3 alpha. Windows shows an "unverified publisher" warning
@@ -629,20 +629,12 @@
       handleSignup("signup-form");
       handleSignup("signup-form-2");
 
-      // Detect OS and route the primary Download button to the right installer
-      // from the latest GitHub Release. Filenames match Tauri's bundle naming.
-      (function detectOS() {
+      // Platform picker — auto-detect OS, user can switch Windows / macOS / Linux
+      (function initDownload() {
         const ua = navigator.userAgent;
         const plat = (navigator.userAgentData?.platform || navigator.platform || "").toLowerCase();
-        // Direct tag URL — /latest/ doesn't list prereleases.
-        // Bump this when releasing v0.0.3 etc.
         const release = "https://github.com/ErnestKostevich/Lumi/releases/download/v0.0.3";
 
-        let os = "windows";
-        if (/mac|darwin/i.test(plat) || /Mac OS X/i.test(ua)) os = "macos";
-        else if (/linux/i.test(plat)) os = "linux";
-
-        // Filenames match the artifacts in https://github.com/ErnestKostevich/Lumi/releases/tag/v0.0.3
         const map = {
           windows: {
             url: `${release}/Lumi_0.0.3_x64-setup.exe`,
@@ -660,21 +652,35 @@
             available: true,
           },
         };
+
+        let detected = "windows";
+        if (/mac|darwin/i.test(plat) || /Mac OS X/i.test(ua)) detected = "macos";
+        else if (/linux/i.test(plat)) detected = "linux";
+
         const primary = document.getElementById("primary-download");
         const label = document.getElementById("primary-download-label");
-        if (primary && map[os]) {
-          primary.href = map[os].url;
-          label.textContent = map[os].label;
-          if (!map[os].available) primary.classList.add("cta-disabled");
-        }
-        document.querySelectorAll(".dl-link").forEach((a) => {
-          const k = a.dataset.os;
-          if (map[k]) {
-            a.href = map[k].url;
-            if (!map[k].available) a.classList.add("dl-link-soon");
+        const links = document.querySelectorAll(".dl-link[data-os]");
+
+        function selectOS(os) {
+          if (!map[os]) return;
+          links.forEach((btn) => {
+            const active = btn.dataset.os === os;
+            btn.classList.toggle("dl-link-active", active);
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+            if (!map[btn.dataset.os]?.available) btn.classList.add("dl-link-soon");
+          });
+          if (primary) {
+            primary.href = map[os].url;
+            primary.classList.toggle("cta-disabled", !map[os].available);
           }
-          if (k === os && map[k]?.available) a.classList.add("dl-link-active");
+          if (label) label.textContent = map[os].label;
+        }
+
+        links.forEach((btn) => {
+          btn.addEventListener("click", () => selectOS(btn.dataset.os || "windows"));
         });
+
+        selectOS(detected);
       })();
 
       // USDT payment modal
