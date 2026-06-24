@@ -7,7 +7,7 @@ export const config = { runtime: "edge" };
 export default async function handler(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const plan = url.searchParams.get("plan") === "dlc" ? "dlc" : "pro";
-  const target = new URL(`/?pay=${plan}`, `${url.protocol}//${url.host}`);
+  const target = new URL(`/#pay-${plan}`, `${url.protocol}//${url.host}`);
   return new Response(null, {
     status: 302,
     headers: { Location: target.toString() },

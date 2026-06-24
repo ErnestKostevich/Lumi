@@ -22,7 +22,7 @@ export const PAYMENTS = {
 
 /** Opens the USDT payment modal on the landing page. */
 export function checkoutUrl(plan: "pro" | "dlc", _opts: { email?: string; product?: string } = {}): string {
-  return `${SITE_URL}/?pay=${plan}`;
+  return `${SITE_URL}/#pay-${plan}`;
 }
 
 /** Base URL for the Vercel API. */

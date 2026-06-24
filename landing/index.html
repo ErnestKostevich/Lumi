@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Quicksand:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./styles.css?v=3" />
   </head>
   <body>
     <!-- ====== Animated background ====== -->
@@ -307,9 +307,9 @@
     </footer>
 
     <!-- USDT payment modal — outside page flow, shown only via .is-open -->
-    <div class="pay-overlay" id="pay-overlay" aria-hidden="true">
+    <div class="pay-overlay" id="pay-overlay" aria-hidden="true" style="display: none">
       <div class="pay-modal" role="dialog" aria-labelledby="pay-title" aria-modal="true">
-        <button type="button" class="pay-close" id="pay-close" aria-label="Close">×</button>
+        <button type="button" class="pay-close" id="pay-close" aria-label="Close" data-pay-close>×</button>
 
         <div class="pay-header">
           <span class="pay-badge" id="pay-plan-badge">Pro · $7</span>
@@ -677,8 +677,10 @@
         });
       })();
 
-      // USDT payment modal — must run even if other init code throws
+      // USDT payment modal
       function initPayment() {
+        if (window.__lumiPayReady) return;
+        window.__lumiPayReady = true;
         const WALLETS = {
           trc20: "TV1EBHTyvpP98jZGerz6sRmZvipn15LqDA",
           erc20: "0x9339686861079c781e0249ee64a509F893E2367c",
@@ -740,6 +742,7 @@
           if (errorEl) { errorEl.hidden = true; errorEl.textContent = ""; }
           if (overlay) {
             overlay.classList.add("is-open");
+            overlay.style.display = "flex";
             overlay.setAttribute("aria-hidden", "false");
             document.body.classList.add("modal-open");
           }
@@ -748,25 +751,37 @@
         function closeModal() {
           if (overlay) {
             overlay.classList.remove("is-open");
+            overlay.style.display = "none";
             overlay.setAttribute("aria-hidden", "true");
             document.body.classList.remove("modal-open");
           }
+          if (location.hash === "#pay-pro" || location.hash === "#pay-dlc") {
+            history.replaceState(null, "", location.pathname + location.search);
+          }
         }
 
-        function bindPayTriggers() {
-          document.querySelectorAll("[data-pay]").forEach((el) => {
-            el.addEventListener("click", (e) => {
-              e.preventDefault();
-              openModal(el.dataset.pay || "pro");
-            });
-          });
-        }
-        bindPayTriggers();
-        window.LumiPay = { open: openModal };
-        closeBtn?.addEventListener("click", closeModal);
-        overlay?.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
+        window.LumiPay = { open: openModal, close: closeModal };
+
+        document.addEventListener("click", (e) => {
+          const t = e.target;
+          if (!(t instanceof Element)) return;
+          if (t.closest("[data-pay-close]") || t.closest("#pay-close")) {
+            e.preventDefault();
+            closeModal();
+            return;
+          }
+          if (t.closest("[data-pay]")) {
+            e.preventDefault();
+            const btn = t.closest("[data-pay]");
+            openModal(btn.getAttribute("data-pay") || "pro");
+          }
+        });
+
+        overlay?.addEventListener("click", (e) => {
+          if (e.target === overlay) closeModal();
+        });
         document.addEventListener("keydown", (e) => {
-          if (e.key === "Escape" && overlay && !overlay.hidden) closeModal();
+          if (e.key === "Escape" && overlay?.classList.contains("is-open")) closeModal();
         });
 
         networkBtns.forEach((btn) => {
@@ -836,19 +851,18 @@
           }
         });
 
+        // Deep link from desktop app only — #pay-pro / #pay-dlc (not ?pay= query)
+        if (location.hash === "#pay-pro") openModal("pro");
+        else if (location.hash === "#pay-dlc") openModal("dlc");
+
+        // Legacy ?pay= links — strip param, do NOT auto-open
         const params = new URLSearchParams(location.search);
-        const payPlan = params.get("pay");
-        if (payPlan === "pro" || payPlan === "dlc") {
-          openModal(payPlan);
+        if (params.has("pay")) {
           history.replaceState(null, "", location.pathname + location.hash);
         }
       }
 
-      if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", initPayment);
-      } else {
-        initPayment();
-      }
+      initPayment();
 
       // Generate falling petals dynamically.
       const petalLayer = document.querySelector(".petals");

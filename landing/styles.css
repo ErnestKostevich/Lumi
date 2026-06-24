@@ -950,6 +950,7 @@ section { position: relative; }
   position: absolute;
   top: 14px;
   right: 14px;
+  z-index: 5;
   width: 36px;
   height: 36px;
   border: none;
@@ -960,6 +961,7 @@ section { position: relative; }
   line-height: 1;
   cursor: pointer;
   transition: background 140ms, color 140ms;
+  pointer-events: auto;
 }
 .pay-close:hover { background: var(--pink-100); color: var(--pink-600); }
 
