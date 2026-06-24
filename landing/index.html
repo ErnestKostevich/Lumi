@@ -195,7 +195,7 @@
             <li>All future Pro features unlocked as they ship</li>
             <li>Supports indie dev work 🌸</li>
           </ul>
-          <a href="/?pay=pro" class="pricing-cta" data-pay="pro" role="button">Pay with USDT →</a>
+          <button type="button" class="pricing-cta" data-pay="pro">Pay with USDT →</button>
         </div>
 
         <div class="pricing-card">
@@ -209,7 +209,7 @@
             <li>Yours forever</li>
             <li>Works with Free or Pro</li>
           </ul>
-          <a href="/?pay=dlc" class="pricing-cta pricing-cta-secondary" data-pay="dlc" role="button">Pay with USDT (Q3) →</a>
+          <button type="button" class="pricing-cta pricing-cta-secondary" data-pay="dlc">Pay with USDT (Q3) →</button>
         </div>
       </div>
     </section>
@@ -623,7 +623,7 @@
           const all = JSON.parse(localStorage.getItem("lumi_signups") || "[]");
           all.push({ email, at: new Date().toISOString() });
           localStorage.setItem("lumi_signups", JSON.stringify(all));
-          f.innerHTML = '<div class="signup-success">✨ You\\'re on the list. Watch your inbox.</div>';
+          f.innerHTML = "<div class=\"signup-success\">✨ You're on the list. Watch your inbox.</div>";
         });
       }
       handleSignup("signup-form");
@@ -677,8 +677,8 @@
         });
       })();
 
-      // USDT payment modal
-      (function initPayment() {
+      // USDT payment modal — must run even if other init code throws
+      function initPayment() {
         const WALLETS = {
           trc20: "TV1EBHTyvpP98jZGerz6sRmZvipn15LqDA",
           erc20: "0x9339686861079c781e0249ee64a509F893E2367c",
@@ -829,10 +829,18 @@
         });
 
         const params = new URLSearchParams(location.search);
-        if (params.get("pay") === "pro" || params.get("pay") === "dlc") {
-          openModal(params.get("pay"));
+        const payPlan = params.get("pay");
+        if (payPlan === "pro" || payPlan === "dlc") {
+          openModal(payPlan);
+          history.replaceState(null, "", location.pathname + location.hash);
         }
-      })();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initPayment);
+      } else {
+        initPayment();
+      }
 
       // Generate falling petals dynamically.
       const petalLayer = document.querySelector(".petals");
