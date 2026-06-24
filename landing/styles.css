@@ -1175,7 +1175,14 @@ section { position: relative; }
   text-align: center;
   font-size: 11.5px;
   color: var(--ink-mute);
+  line-height: 1.55;
 }
+.pay-footer-note a {
+  color: var(--pink-600);
+  font-weight: 600;
+  text-decoration: none;
+}
+.pay-footer-note a:hover { text-decoration: underline; }
 
 /* ============ Responsive ============ */
 @media (max-width: 880px) {
