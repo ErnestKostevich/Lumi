@@ -297,8 +297,17 @@
       </div>
     </section>
 
-    <!-- ====== USDT Payment modal ====== -->
-    <div class="pay-overlay" id="pay-overlay" hidden>
+    <footer class="footer">
+      <div>© 2026 Lumi · Ernest Kostevich</div>
+      <div class="footer-links">
+        <a href="mailto:ernestkostevich@gmail.com">ernestkostevich@gmail.com</a>
+        <a href="#download">Download</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+    </footer>
+
+    <!-- USDT payment modal — outside page flow, shown only via .is-open -->
+    <div class="pay-overlay" id="pay-overlay" aria-hidden="true">
       <div class="pay-modal" role="dialog" aria-labelledby="pay-title" aria-modal="true">
         <button type="button" class="pay-close" id="pay-close" aria-label="Close">×</button>
 
@@ -363,15 +372,6 @@
         <p class="pay-footer-note">On-chain verification · no middleman · same key works in the desktop app<br/>Questions? <a href="mailto:ernestkostevich@gmail.com">ernestkostevich@gmail.com</a></p>
       </div>
     </div>
-
-    <footer class="footer">
-      <div>© 2026 Lumi · Ernest Kostevich</div>
-      <div class="footer-links">
-        <a href="mailto:ernestkostevich@gmail.com">ernestkostevich@gmail.com</a>
-        <a href="#download">Download</a>
-        <a href="#pricing">Pricing</a>
-      </div>
-    </footer>
 
     <!-- Live 3D VRM character in the hero — same model as the desktop app -->
     <script type="importmap">
@@ -738,11 +738,19 @@
           if (form) { form.reset(); form.hidden = false; }
           if (result) result.hidden = true;
           if (errorEl) { errorEl.hidden = true; errorEl.textContent = ""; }
-          if (overlay) { overlay.hidden = false; document.body.style.overflow = "hidden"; }
+          if (overlay) {
+            overlay.classList.add("is-open");
+            overlay.setAttribute("aria-hidden", "false");
+            document.body.classList.add("modal-open");
+          }
         }
 
         function closeModal() {
-          if (overlay) { overlay.hidden = true; document.body.style.overflow = ""; }
+          if (overlay) {
+            overlay.classList.remove("is-open");
+            overlay.setAttribute("aria-hidden", "true");
+            document.body.classList.remove("modal-open");
+          }
         }
 
         function bindPayTriggers() {

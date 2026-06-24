@@ -26,17 +26,26 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: #FFF7FA;
   color: var(--ink);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.5;
   min-height: 100vh;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body.modal-open {
+  overflow: hidden;
 }
 
 /* ============ Background layers ============ */
@@ -178,6 +187,18 @@ body {
   padding: 80px 40px 100px;
   max-width: 1280px;
   margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+@media (min-width: 881px) {
+  .hero {
+    min-height: calc(100svh - 68px);
+    display: flex;
+    align-items: center;
+  }
+  .hero-inner {
+    width: 100%;
+  }
 }
 .hero-inner {
   display: grid;
@@ -516,8 +537,6 @@ section { position: relative; }
   grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
   gap: 22px;
   align-items: stretch;
-  position: relative;
-  z-index: 1;
 }
 .pricing-card {
   background: rgba(255, 255, 255, 0.92);
@@ -538,13 +557,11 @@ section { position: relative; }
 .pricing-card-pro {
   border: 2px solid var(--pink-400);
   background: linear-gradient(180deg, #fff, #FFF6F8);
-  box-shadow: 0 14px 38px rgba(255, 103, 137, 0.18);
-  transform: scale(1.03);
-  z-index: 3;
+  box-shadow: 0 14px 38px rgba(255, 103, 137, 0.22);
 }
 .pricing-card-pro:hover {
-  transform: scale(1.03) translateY(-4px);
-  z-index: 4;
+  transform: translateY(-4px);
+  box-shadow: 0 20px 44px rgba(255, 103, 137, 0.28);
 }
 .pricing-tag {
   position: absolute;
@@ -901,18 +918,21 @@ section { position: relative; }
 
 /* ============ USDT Payment modal ============ */
 .pay-overlay {
+  display: none;
   position: fixed;
   inset: 0;
   z-index: 1000;
   background: rgba(42, 26, 42, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
+  overscroll-behavior: contain;
 }
-.pay-overlay[hidden] { display: none; }
+.pay-overlay.is-open {
+  display: flex;
+}
 
 .pay-modal {
   position: relative;
@@ -1198,11 +1218,52 @@ section { position: relative; }
 
 /* ============ Responsive ============ */
 @media (max-width: 880px) {
-  .hero-inner { grid-template-columns: 1fr; gap: 40px; }
-  .hero-visual { transform: scale(0.85); }
+  .hero-inner { grid-template-columns: 1fr; gap: 32px; }
+  .hero-visual { transform: none; }
   .nav { padding: 14px 20px; }
-  .nav-links { gap: 16px; font-size: 13px; }
+  .nav-links { gap: 12px; font-size: 13px; flex-wrap: wrap; justify-content: flex-end; }
   .hero, .features, .pricing, .faq, .download { padding-left: 20px; padding-right: 20px; }
-  .pricing-card-pro { transform: none; }
+  .hero { padding-top: 48px; padding-bottom: 64px; }
   .footer { padding: 24px 20px; flex-direction: column; text-align: center; }
+  .footer-links { flex-wrap: wrap; justify-content: center; gap: 14px 20px; }
+  .window-mock {
+    width: min(100%, 320px);
+    height: auto;
+    min-height: 420px;
+    transform: none;
+    margin: 0 auto;
+  }
+  .window-mock:hover { transform: none; }
+  .email-form { flex-direction: column; max-width: 100%; }
+  .cta { justify-content: center; width: 100%; }
+  .section-sub { margin-bottom: 36px; }
+}
+
+@media (max-width: 640px) {
+  .nav-links a:not(.nav-cta) { display: none; }
+  .nav-brand-text { font-size: 20px; }
+  .hero-title { font-size: clamp(30px, 8vw, 40px); }
+  .hero-sub { font-size: 15px; }
+  .feature-grid,
+  .pricing-grid { grid-template-columns: 1fr; }
+  .pricing-card:hover,
+  .pricing-card-pro:hover,
+  .feature-card:hover { transform: none; }
+  .pay-overlay.is-open {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .pay-modal {
+    width: 100%;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 18px 20px;
+    border-bottom: none;
+  }
+  .pay-title { font-size: 22px; }
+  .pay-address-wrap { flex-direction: column; }
+  .pay-copy { width: 100%; }
+  .pay-networks { gap: 8px; }
+  .download-card { padding: 40px 20px; }
+  .download-versions { grid-template-columns: 1fr; }
 }
