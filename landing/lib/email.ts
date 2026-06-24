@@ -47,6 +47,6 @@ export function licenseEmailHtml(opts: {
   <p style="margin:24px 0 8px;font-weight:600;font-size:13px;color:#5b4a5b;">Your license key</p>
   <div style="font-family:JetBrains Mono,Courier,monospace;font-size:12px;background:#FFF6F8;border:1px solid #FFCBDB;border-radius:10px;padding:14px;word-break:break-all;color:#2a1a2a;">${opts.licenseKey}</div>
   <p style="margin-top:24px;font-size:14px;">Open ${opts.brand}, hit ⚙ Settings, paste this key in the "License" field. ${opts.plan === "pro" ? "Renewal email arrives ~1 day before period end." : ""}</p>
-  <p style="font-size:12px;color:#8e7e8e;margin-top:32px;border-top:1px solid #e5e5e5;padding-top:16px;">Need help? Reply to this email.<br/>${opts.brand} is an indie project, your support keeps it alive.</p>
+  <p style="font-size:12px;color:#8e7e8e;margin-top:32px;border-top:1px solid #e5e5e5;padding-top:16px;">Need help? Write to <a href="mailto:ernestkostevich@gmail.com">ernestkostevich@gmail.com</a>.<br/>${opts.brand} is an indie project, your support keeps it alive.</p>
 </body></html>`;
 }

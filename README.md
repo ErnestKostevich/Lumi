@@ -9,7 +9,7 @@
 [![tests](https://img.shields.io/badge/tests-22%2F22%20passing-22c55e)](#tests)
 [![platforms](https://img.shields.io/badge/platforms-Win%20%C2%B7%20macOS%20%C2%B7%20Linux-ff6789)](#download)
 
-[**Live site →**](https://lumi-bloom0.vercel.app) · [**Latest release →**](https://github.com/ErnestKostevich/Lumi/releases/latest) · [**Issues →**](https://github.com/ErnestKostevich/Lumi/issues)
+[**Live site →**](https://lumi-gold-eta.vercel.app) · [**Latest release →**](https://github.com/ErnestKostevich/Lumi/releases/latest) · [**Contact →**](mailto:ernestkostevich@gmail.com)
 
 </div>
 
@@ -64,7 +64,7 @@ Lumi is **not** a romance app. Not a girlfriend simulator. She's a productivity 
 | **Pro** | $7 / month | ElevenLabs anime voice with real amplitude-driven lip-sync + every future Pro feature auto-unlocked + supports an indie dev |
 | **Character DLC** | $5–15 each | Hand-crafted character packs with custom voice, outfits, idle motions (Q3 store launch) |
 
-Pay with crypto via [NOWPayments](https://nowpayments.io/). No card needed, no recurring auto-charge — you'll get a renewal email each month.
+Pay with **USDT** on **TRON (TRC-20)** or **Ethereum (ERC-20)**. Send the exact amount, paste your tx hash — on-chain verification issues your license automatically. Payment must be within the last 24 hours.
 
 ---
 
@@ -80,8 +80,8 @@ Pay with crypto via [NOWPayments](https://nowpayments.io/). No card needed, no r
 | Active-window | `active-win-pos-rs` crate (Win / macOS / Linux) |
 | Fullscreen detect | `windows-sys` direct Win32 calls on Windows |
 | Storage | `localStorage` (SQLite deferred to v0.1.0 — current `sqlx` ecosystem has a broken `windows-future` transitive dep) |
-| Payments | **NOWPayments** (crypto invoice) + Vercel Edge Function webhook + HMAC-SHA256 signed licenses |
-| Email | **Resend** (license delivery) |
+| Payments | **USDT** TRC-20 / ERC-20 + on-chain tx verification + HMAC-SHA256 signed licenses |
+| Email | **Resend** (optional license delivery) |
 | KV store | **Upstash Redis** (payment records, license lookup) |
 | Hosting | **Vercel** (landing + API) |
 | CI/CD | GitHub Actions matrix → 3 OS in parallel → softprops/action-gh-release |
@@ -105,8 +105,8 @@ src-tauri/                Rust + Tauri config
   tauri.conf.json         360x540 transparent always-on-top frameless
 landing/                  Standalone marketing site (HTML/CSS + Vercel Edge Functions)
   index.html              Hero with live 3D VRM, features, pricing, FAQ, download
-  api/                    /checkout /webhook /verify-license /health
-  lib/                    nowpayments, license, email, kv
+  api/                    /verify-payment /verify-license /recover-license /health
+  lib/                    usdt-verify, payments, license, email, kv
 public/vrm/               Bundled VRM models (sample.vrm = Sendagaya_Shino CC0)
 .github/workflows/        CI: matrix build for 3 OS + single publish job
 memory/                   Project context (Claude Code sessions)
@@ -166,8 +166,8 @@ Drop any VRM file at `public/vrm/character.vrm` and Lumi will load it instead of
 - **Sendagaya_Shino.vrm** — CC0 model from [madjin/vrm-samples](https://github.com/madjin/vrm-samples) by VRoid
 - **@pixiv/three-vrm** — Pixiv's official VRM loader for three.js
 - **active-win-pos-rs** — cross-platform foreground window detection
-- **Tauri**, **softprops/action-gh-release**, **NOWPayments**, **Resend**, **Upstash**, **Vercel**
-- One-person indie dev project — feedback / bug reports welcome in [Issues](https://github.com/ErnestKostevich/Lumi/issues)
+- **Tauri**, **softprops/action-gh-release**, **Resend**, **Upstash**, **Vercel**
+- One-person indie dev project — feedback / bug reports: [ernestkostevich@gmail.com](mailto:ernestkostevich@gmail.com)
 
 ## License
 
@@ -178,5 +178,5 @@ Bundled assets (VRM character, Live2D Hiyori samples, Cubism Core) retain their 
 ---
 
 <div align="center">
-<sub>Made with 🌸 by one indie dev. If Lumi makes your day better, <a href="https://lumi-bloom0.vercel.app/#pricing">support the project</a>.</sub>
+<sub>Made with 🌸 by one indie dev. If Lumi makes your day better, <a href="https://lumi-gold-eta.vercel.app/#pricing">support the project</a>.</sub>
 </div>

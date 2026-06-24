@@ -166,7 +166,7 @@
     <!-- ====== Pricing ====== -->
     <section id="pricing" class="pricing">
       <h2 class="section-title">Simple <span class="gradient-text">pricing</span></h2>
-      <p class="section-sub">Free forever for the core experience. Pro unlocks the polish.</p>
+      <p class="section-sub">Free forever for the core experience. Pro unlocks the polish. Pay with USDT on TRON or Ethereum — on-chain verification, instant license.</p>
 
       <div class="pricing-grid">
         <div class="pricing-card">
@@ -195,7 +195,7 @@
             <li>All future Pro features unlocked as they ship</li>
             <li>Supports indie dev work 🌸</li>
           </ul>
-          <a href="/api/checkout?plan=pro" class="pricing-cta" data-checkout="pro">Pay with crypto →</a>
+          <button type="button" class="pricing-cta" data-pay="pro">Pay with USDT →</button>
         </div>
 
         <div class="pricing-card">
@@ -209,7 +209,7 @@
             <li>Yours forever</li>
             <li>Works with Free or Pro</li>
           </ul>
-          <a href="/api/checkout?plan=dlc" class="pricing-cta pricing-cta-secondary" data-checkout="dlc">Browse store (Q3) →</a>
+          <button type="button" class="pricing-cta pricing-cta-secondary" data-pay="dlc">Pay with USDT (Q3) →</button>
         </div>
       </div>
     </section>
@@ -250,8 +250,13 @@
         </details>
 
         <details class="faq-item">
+          <summary>How do I pay with USDT?</summary>
+          <p>Choose Pro or DLC, pick <strong>TRON (TRC-20)</strong> or <strong>Ethereum (ERC-20)</strong>, send <em>exactly</em> the listed USDT amount to the shown wallet, then paste your transaction hash. We verify on-chain automatically and issue your license within seconds. Payment must be from the last 24 hours.</p>
+        </details>
+
+        <details class="faq-item">
           <summary>What platforms?</summary>
-          <p>Windows first (live beta), macOS and Linux next. Steam release planned for Q3.</p>
+          <p>Windows, macOS (Apple Silicon), and Linux are all available in v0.0.3. Steam release planned for Q3.</p>
         </details>
       </div>
     </section>
@@ -292,12 +297,79 @@
       </div>
     </section>
 
+    <!-- ====== USDT Payment modal ====== -->
+    <div class="pay-overlay" id="pay-overlay" hidden>
+      <div class="pay-modal" role="dialog" aria-labelledby="pay-title" aria-modal="true">
+        <button type="button" class="pay-close" id="pay-close" aria-label="Close">×</button>
+
+        <div class="pay-header">
+          <span class="pay-badge" id="pay-plan-badge">Pro · $7</span>
+          <h2 class="pay-title" id="pay-title">Pay with USDT</h2>
+          <p class="pay-sub" id="pay-sub">Send exactly the amount below, then submit your transaction hash for automatic on-chain verification.</p>
+        </div>
+
+        <div class="pay-networks" role="tablist">
+          <button type="button" class="pay-network active" data-network="trc20" role="tab" aria-selected="true">
+            <span class="pay-network-icon">◎</span>
+            <span class="pay-network-label">TRON</span>
+            <span class="pay-network-sub">TRC-20</span>
+          </button>
+          <button type="button" class="pay-network" data-network="erc20" role="tab" aria-selected="false">
+            <span class="pay-network-icon">◇</span>
+            <span class="pay-network-label">Ethereum</span>
+            <span class="pay-network-sub">ERC-20</span>
+          </button>
+        </div>
+
+        <div class="pay-card">
+          <div class="pay-row">
+            <span class="pay-row-label">Amount</span>
+            <span class="pay-row-value pay-amount" id="pay-amount">$7.00 USDT</span>
+          </div>
+          <div class="pay-row">
+            <span class="pay-row-label">Send to</span>
+            <div class="pay-address-wrap">
+              <code class="pay-address" id="pay-address">TV1EBHTyvpP98jZGerz6sRmZvipn15LqDA</code>
+              <button type="button" class="pay-copy" id="pay-copy" title="Copy address">Copy</button>
+            </div>
+          </div>
+          <p class="pay-hint" id="pay-hint">Transfer <strong>exactly</strong> <span id="pay-hint-amount">$7.00</span> USDT · payment must be within the last 24 hours</p>
+        </div>
+
+        <form class="pay-form" id="pay-form">
+          <label class="pay-field">
+            <span>Your email <span class="pay-optional">(optional — for license delivery)</span></span>
+            <input type="email" name="email" placeholder="you@example.com" autocomplete="email" />
+          </label>
+          <label class="pay-field">
+            <span>Transaction hash (tx hash)</span>
+            <input type="text" name="txHash" required placeholder="Paste tx hash after sending USDT" spellcheck="false" autocomplete="off" />
+          </label>
+          <button type="submit" class="pay-submit" id="pay-submit">
+            <span class="pay-submit-text">Verify on-chain &amp; get license</span>
+            <span class="pay-submit-spinner" hidden></span>
+          </button>
+        </form>
+
+        <div class="pay-result" id="pay-result" hidden>
+          <div class="pay-result-icon">✨</div>
+          <h3>License issued!</h3>
+          <p>Paste this key in Lumi → ⚙ Settings → License.</p>
+          <code class="pay-license" id="pay-license"></code>
+          <button type="button" class="pay-copy-license" id="pay-copy-license">Copy license key</button>
+        </div>
+
+        <p class="pay-error" id="pay-error" hidden></p>
+        <p class="pay-footer-note">On-chain verification · no middleman · same key works in the desktop app<br/>Questions? <a href="mailto:ernestkostevich@gmail.com">ernestkostevich@gmail.com</a></p>
+      </div>
+    </div>
+
     <footer class="footer">
-      <div>© 2026 Lumi · Made with 🌸 by an indie dev</div>
+      <div>© 2026 Lumi · Ernest Kostevich</div>
       <div class="footer-links">
-        <a href="#">Privacy</a>
-        <a href="#">Terms</a>
-        <a href="mailto:hi@lumi.app">Contact</a>
+        <a href="mailto:ernestkostevich@gmail.com">ernestkostevich@gmail.com</a>
+        <a href="#download">Download</a>
+        <a href="#pricing">Pricing</a>
       </div>
     </footer>
 
@@ -603,6 +675,156 @@
           }
           if (k === os && map[k]?.available) a.classList.add("dl-link-active");
         });
+      })();
+
+      // USDT payment modal
+      (function initPayment() {
+        const WALLETS = {
+          trc20: "TV1EBHTyvpP98jZGerz6sRmZvipn15LqDA",
+          erc20: "0x9339686861079c781e0249ee64a509F893E2367c",
+        };
+        const PRICES = { pro: 7, dlc: 9 };
+        const LABELS = {
+          pro: { badge: "Pro · $7/mo", title: "Upgrade to Lumi Pro", sub: "ElevenLabs anime voices + lip-sync. 31-day license." },
+          dlc: { badge: "Character DLC · $9", title: "Unlock a character pack", sub: "One-time purchase. Works with Free or Pro." },
+        };
+
+        const overlay = document.getElementById("pay-overlay");
+        const closeBtn = document.getElementById("pay-close");
+        const form = document.getElementById("pay-form");
+        const result = document.getElementById("pay-result");
+        const errorEl = document.getElementById("pay-error");
+        const submitBtn = document.getElementById("pay-submit");
+        const submitText = submitBtn?.querySelector(".pay-submit-text");
+        const spinner = submitBtn?.querySelector(".pay-submit-spinner");
+        const licenseEl = document.getElementById("pay-license");
+        const copyLicenseBtn = document.getElementById("pay-copy-license");
+        const copyAddrBtn = document.getElementById("pay-copy");
+        const amountEl = document.getElementById("pay-amount");
+        const hintAmountEl = document.getElementById("pay-hint-amount");
+        const addressEl = document.getElementById("pay-address");
+        const planBadge = document.getElementById("pay-plan-badge");
+        const payTitle = document.getElementById("pay-title");
+        const paySub = document.getElementById("pay-sub");
+        const networkBtns = document.querySelectorAll(".pay-network");
+
+        let currentPlan = "pro";
+        let currentNetwork = "trc20";
+
+        function formatUsd(n) {
+          return "$" + n.toFixed(2);
+        }
+
+        function updateNetworkUI() {
+          const addr = WALLETS[currentNetwork];
+          if (addressEl) addressEl.textContent = addr;
+          networkBtns.forEach((btn) => {
+            const active = btn.dataset.network === currentNetwork;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+          });
+        }
+
+        function openModal(plan) {
+          currentPlan = plan in PRICES ? plan : "pro";
+          const price = PRICES[currentPlan];
+          const meta = LABELS[currentPlan];
+          if (planBadge) planBadge.textContent = meta.badge;
+          if (payTitle) payTitle.textContent = meta.title;
+          if (paySub) paySub.textContent = meta.sub;
+          if (amountEl) amountEl.textContent = formatUsd(price) + " USDT";
+          if (hintAmountEl) hintAmountEl.textContent = formatUsd(price);
+          updateNetworkUI();
+          if (form) { form.reset(); form.hidden = false; }
+          if (result) result.hidden = true;
+          if (errorEl) { errorEl.hidden = true; errorEl.textContent = ""; }
+          if (overlay) { overlay.hidden = false; document.body.style.overflow = "hidden"; }
+        }
+
+        function closeModal() {
+          if (overlay) { overlay.hidden = true; document.body.style.overflow = ""; }
+        }
+
+        document.querySelectorAll("[data-pay]").forEach((btn) => {
+          btn.addEventListener("click", () => openModal(btn.dataset.pay || "pro"));
+        });
+        closeBtn?.addEventListener("click", closeModal);
+        overlay?.addEventListener("click", (e) => { if (e.target === overlay) closeModal(); });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && overlay && !overlay.hidden) closeModal();
+        });
+
+        networkBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentNetwork = btn.dataset.network || "trc20";
+            updateNetworkUI();
+          });
+        });
+
+        copyAddrBtn?.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(WALLETS[currentNetwork]);
+            copyAddrBtn.textContent = "Copied!";
+            setTimeout(() => { copyAddrBtn.textContent = "Copy"; }, 1600);
+          } catch {}
+        });
+
+        copyLicenseBtn?.addEventListener("click", async () => {
+          if (!licenseEl?.textContent) return;
+          try {
+            await navigator.clipboard.writeText(licenseEl.textContent);
+            copyLicenseBtn.textContent = "Copied!";
+            setTimeout(() => { copyLicenseBtn.textContent = "Copy license key"; }, 1600);
+          } catch {}
+        });
+
+        form?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!submitBtn || !submitText || !spinner) return;
+          const fd = new FormData(form);
+          const email = String(fd.get("email") || "").trim();
+          const txHash = String(fd.get("txHash") || "").trim();
+          if (!txHash) return;
+
+          submitBtn.disabled = true;
+          submitText.hidden = true;
+          spinner.hidden = false;
+          if (errorEl) { errorEl.hidden = true; errorEl.textContent = ""; }
+
+          try {
+            const r = await fetch("/api/verify-payment", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                network: currentNetwork,
+                txHash,
+                plan: currentPlan,
+                email: email || undefined,
+              }),
+            });
+            const data = await r.json().catch(() => ({}));
+            if (!r.ok || !data.ok) {
+              throw new Error(data.reason || "Verification failed");
+            }
+            if (licenseEl) licenseEl.textContent = data.licenseKey;
+            if (result) result.hidden = false;
+            form.hidden = true;
+          } catch (err) {
+            if (errorEl) {
+              errorEl.textContent = err.message || "Something went wrong. Try again.";
+              errorEl.hidden = false;
+            }
+          } finally {
+            submitBtn.disabled = false;
+            submitText.hidden = false;
+            spinner.hidden = true;
+          }
+        });
+
+        const params = new URLSearchParams(location.search);
+        if (params.get("pay") === "pro" || params.get("pay") === "dlc") {
+          openModal(params.get("pay"));
+        }
       })();
 
       // Generate falling petals dynamically.

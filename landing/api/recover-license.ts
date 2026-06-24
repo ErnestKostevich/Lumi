@@ -23,7 +23,7 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   const resendKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.LICENSE_FROM_EMAIL || "licenses@lumi.app";
+  const fromEmail = process.env.LICENSE_FROM_EMAIL || "ernestkostevich@gmail.com";
   if (!resendKey) return json({ ok: false, reason: "server not configured" }, 500);
 
   // Rate-limit: 1 / 60s / email.

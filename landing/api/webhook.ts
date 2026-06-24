@@ -18,7 +18,7 @@ export default async function handler(req: Request): Promise<Response> {
   const ipnSecret = process.env.NOWPAYMENTS_IPN_SECRET;
   const signingSecret = process.env.LICENSE_SIGNING_SECRET;
   const resendKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.LICENSE_FROM_EMAIL || "licenses@lumi.app";
+  const fromEmail = process.env.LICENSE_FROM_EMAIL || "ernestkostevich@gmail.com";
 
   if (!ipnSecret || !signingSecret) {
     return json({ error: "server not configured" }, 500);

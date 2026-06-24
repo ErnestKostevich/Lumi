@@ -261,7 +261,7 @@ async function streamOpenAICompat(opts: StreamOptions, cfg: ProviderConfig): Pro
   };
   // OpenRouter wants attribution headers for analytics + free-tier routing.
   if (provider === "openrouter") {
-    headers["HTTP-Referer"] = "https://lumi-bloom0.vercel.app";
+    headers["HTTP-Referer"] = "https://lumi-gold-eta.vercel.app";
     headers["X-Title"] = "Lumi";
   }
 
