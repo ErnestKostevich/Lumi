@@ -1,6 +1,6 @@
 import { issueLicense } from "../lib/license.js";
 import { sendEmail, licenseEmailHtml } from "../lib/email.js";
-import { kvGet, kvSet } from "../lib/kv.js";
+import { kvGetStrict, kvSetStrict } from "../lib/kv.js";
 import { PLAN_PRICES, type PaymentNetwork, type PaymentPlan } from "../lib/payments.js";
 import { verifyUsdtPayment } from "../lib/usdt-verify.js";
 
@@ -13,6 +13,9 @@ interface VerifyPaymentBody {
   email?: string;
   product?: string;
 }
+
+const TRON_TX_HASH = /^[0-9a-fA-F]{64}$/;
+const ETH_TX_HASH = /^0x[0-9a-fA-F]{64}$/;
 
 /**
  * POST /api/verify-payment
@@ -50,16 +53,30 @@ export default async function handler(req: Request): Promise<Response> {
   }
   if (!plan) return json({ ok: false, reason: "plan must be pro or dlc" }, 400);
   if (!txHash) return json({ ok: false, reason: "tx hash required" }, 400);
+  if (network === "trc20" && !TRON_TX_HASH.test(txHash)) {
+    return json({ ok: false, reason: "invalid TRON tx hash (expect 64 hex chars)" }, 400);
+  }
+  if (network === "erc20" && !ETH_TX_HASH.test(txHash)) {
+    return json(
+      { ok: false, reason: "invalid Ethereum tx hash (expect 0x + 64 hex chars)" },
+      400,
+    );
+  }
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return json({ ok: false, reason: "invalid email" }, 400);
   }
 
-  const normalizedHash = network === "erc20"
-    ? (txHash.startsWith("0x") ? txHash : `0x${txHash}`).toLowerCase()
-    : txHash.toLowerCase();
+  const normalizedHash = txHash.toLowerCase();
 
   const usedKey = `tx:${network}:${normalizedHash}`;
-  if (await kvGet(usedKey)) {
+  let alreadyUsed: string | null;
+  try {
+    alreadyUsed = await kvGetStrict(usedKey);
+  } catch (e) {
+    console.error("[/api/verify-payment] redis unavailable:", e);
+    return json({ ok: false, reason: "payment store unavailable" }, 503);
+  }
+  if (alreadyUsed) {
     return json({ ok: false, reason: "this transaction was already used" }, 409);
   }
 
@@ -91,12 +108,17 @@ export default async function handler(req: Request): Promise<Response> {
     signingSecret,
   );
 
-  await kvSet(usedKey, licenseKey);
-  await kvSet(
-    `license:${licenseKey}`,
-    JSON.stringify({ email: email || "anon", plan, productId: product || undefined, expiresAt }),
-  );
-  if (email) await kvSet(`email:${email}`, licenseKey);
+  try {
+    await kvSetStrict(usedKey, licenseKey);
+    await kvSetStrict(
+      `license:${licenseKey}`,
+      JSON.stringify({ email: email || "anon", plan, productId: product || undefined, expiresAt }),
+    );
+    if (email) await kvSetStrict(`email:${email}`, licenseKey);
+  } catch (e) {
+    console.error("[/api/verify-payment] redis write failed:", e);
+    return json({ ok: false, reason: "payment store unavailable" }, 503);
+  }
 
   const resendKey = process.env.RESEND_API_KEY;
   const fromEmail = process.env.LICENSE_FROM_EMAIL || "ernestkostevich@gmail.com";
